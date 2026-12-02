@@ -9,6 +9,22 @@ checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
 
 class CheckerTests(unittest.TestCase):
+    def test_symlink_loop_targets_report_without_stopping_other_checks(self):
+        for href in ("loop", "/loop", "loop/"):
+            with self.subTest(href=href), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                loop = root / "loop"
+                loop.symlink_to("loop")
+                (root / "index.html").write_text(
+                    '<html lang="en"><main><h1>Fixture</h1><a href="' + href +
+                    '">Fixture</a><a href="javascript:fixture()">Other</a></main></html>',
+                    encoding="utf-8")
+                errors = checker.check(root)
+                self.assertIn("index.html: unable to resolve local link target", errors)
+                self.assertTrue(any("insecure" in error for error in errors))
+                self.assertTrue(loop.is_symlink())
+                self.assertEqual(loop.readlink(), Path("loop"))
+
     def test_page_read_failures_report_without_stopping_other_checks(self):
         for failure in ("encoding", "directory", "permission"):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
