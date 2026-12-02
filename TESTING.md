@@ -1,6 +1,6 @@
 # Verification record
 
-Updated November 27, 2026. This records bounded checks, not launch approval.
+Updated December 2, 2026. This records bounded checks, not launch approval.
 
 ## Automated checks
 Run the complete offline verifier from the repository root with Python 3.9+ and Node.js 18+:
@@ -13,7 +13,7 @@ python3 scripts/build_static.py
 ```
 The build refuses existing dist output; do not delete unreviewed output just to make it pass.
 
-The most recently executed full regression suite passed 82 Python tests and four offline Node tests. Coverage includes local links and image sources, fragments, basic document structure, Arabic/ regional Arabic direction, review gates for active content and data collection, and static packaging safeguards. This does not establish comprehensive accessibility, security, or browser compatibility.
+The most recently executed full regression suite passed 83 Python tests and four offline Node tests. Coverage includes local links and image sources, fragments, basic document structure, Arabic/ regional Arabic direction, review gates for active content and data collection, and static packaging safeguards. This does not establish comprehensive accessibility, security, or browser compatibility.
 
 On November 12, a fresh copy of all five public pages and three artwork assets passed static checks, the full 24-test suite, and packaging. Every staged page and asset was byte-identical to its source. Embedded CSS literal image URLs were included in validation.
 
@@ -214,3 +214,9 @@ The two previewed HTML files matched their current repository blob hashes before
 A new synthetic packaging test writes partial output and raises an OSError during the second page copy. It verifies that the handled failure removes the incomplete dist directory, preserves every source page byte, and permits a clean retry with the exact four fixture pages. In a disposable copy, disabling cleanup made the new test fail at the partial-output assertion. The existing builder already handled this case correctly; this adds regression coverage, not a new defect fix.
 
 The full offline verifier passed 82 Python tests and four Node tests. A clean temporary package retained 11 public files byte-identical to source. This covers a caught copy exception, not process termination, power loss, concurrent builds or live deployment recovery. No public page, design, artwork, domain, hosting, intake or payment setting changed; browser/device checks were not rerun for this test-only change.
+
+
+## Local-link resolution failure diagnostics — December 2, 2026
+A synthetic link targeting a self-referencing filesystem symlink previously aborted the static checker with RuntimeError. One regression reproduced the failure for relative, root-relative and directory-shaped URLs before the fix. Local target resolution now catches OSError/RuntimeError, reports a fixed per-page diagnostic without the failing path or exception payload, and continues checking later links. The fixture symlink remains unchanged. This is one development-tool defect, not three bugs or a reproduced visitor-facing failure; current public files contain no symlink loop.
+
+The complete offline verifier passed 83 Python tests and four Node tests. A separate CLI fixture returned failure, reported both the resolution error and a later unsafe URL, and emitted neither a traceback nor the synthetic target marker. A clean temporary package retained 11 public files byte-identical to source. This does not certify all filesystem failures or concurrent mutations. Public design, pages, artwork, domain, hosting, intake and payments remain unchanged. Browser/device behavior and live-domain delivery were not retested for this tooling-only change.
