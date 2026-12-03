@@ -79,7 +79,7 @@ class Page(HTMLParser):
         if tag == "h1":
             self.h1 += 1
             if not self.main_depth: self.errors.append("h1 outside main landmark")
-        if tag in ("a", "link") and "href" in a: self.links.append(a["href"])
+        if tag in ("a", "area", "link") and "href" in a: self.links.append(a["href"])
         if tag in ("form", "input", "textarea", "select"):
             self.errors.append("data collection control requires safety review: " + tag)
         if tag == "script":
