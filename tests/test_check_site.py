@@ -125,6 +125,21 @@ class CheckerTests(unittest.TestCase):
                 self.assertTrue(any("h1 outside main" in e for e in checker.Page(html).errors))
     def test_valid_page(self):
         self.assertEqual(self.run_case('<a href="#main">Content</a>'), [])
+    def test_image_map_links_use_existing_url_validation(self):
+        for href, expected in (
+            ("missing.html", "missing link target"),
+            ("#absent", "missing fragment"),
+            ("http://example.test", "insecure link scheme"),
+            ("javascript:fixture()", "insecure link scheme"),
+            ("/%2e%2e/private.txt", "escapes site root"),
+        ):
+            with self.subTest(href=href):
+                errors = self.run_case('<map name="fixture"><area shape="default" '
+                                       'href="' + href + '" alt="Fixture"></map>')
+                self.assertTrue(any(expected in error for error in errors), errors)
+        self.assertEqual(self.run_case('<map name="fixture"><area shape="default" '
+                                      'href="#main" alt="Fixture"></map>'), [])
+        self.assertEqual(self.run_case('<map name="fixture"><area shape="default"></map>'), [])
     def test_duplicate_attributes_cannot_hide_unchecked_values(self):
         for markup in (
             '<a href="javascript:fixture()" href="#main">Fixture</a>',
