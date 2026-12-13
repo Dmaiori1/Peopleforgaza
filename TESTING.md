@@ -1,6 +1,6 @@
 # Verification record
 
-Updated December 3, 2026. This records bounded checks, not launch approval.
+Updated December 13, 2026. This records bounded checks, not launch approval.
 
 ## Automated checks
 Run the complete offline verifier from the repository root with Python 3.9+ and Node.js 18+:
@@ -13,7 +13,7 @@ python3 scripts/build_static.py
 ```
 The build refuses existing dist output; do not delete unreviewed output just to make it pass.
 
-The most recently executed full regression suite passed 84 Python tests and four offline Node tests. Coverage includes local links and image sources, fragments, basic document structure, Arabic/ regional Arabic direction, review gates for active content and data collection, and static packaging safeguards. This does not establish comprehensive accessibility, security, or browser compatibility.
+The most recently executed full regression suite passed 86 Python tests and four offline Node tests. Coverage includes local links and image sources, fragments, basic document structure, Arabic/ regional Arabic direction, review gates for active content and data collection, and static packaging safeguards. This does not establish comprehensive accessibility, security, or browser compatibility.
 
 On November 12, a fresh copy of all five public pages and three artwork assets passed static checks, the full 24-test suite, and packaging. Every staged page and asset was byte-identical to its source. Embedded CSS literal image URLs were included in validation.
 
@@ -226,3 +226,10 @@ The complete offline verifier passed 83 Python tests and four Node tests. A sepa
 The static checker collected anchor/link hrefs but skipped image-map area hrefs. One regression reproduced this omission: five synthetic destinations (a missing file, missing fragment, HTTP URL, JavaScript URL and encoded parent traversal) each incorrectly returned no errors before the fix. Area hrefs now use the same existing URL/path/fragment validation as other links. The same regression verifies that an existing fragment and an area without a hyperlink remain accepted. Reference: [MDN area href documentation](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/area#href).
 
 The complete offline verifier passed 84 Python tests and four Node tests. A clean disposable build retained 11 public files byte-identical to source. This is one checker omission, not five defects or a reproduced visitor failure: the six current public pages contain no area elements. No public design, wording, artwork, hosting, intake or payment setting changed. Browser/device and live-domain behavior were not retested for this development-tool change. GitHub verification and Pages status must be checked separately after committing.
+
+## Empty Python-suite verification guard — December 13, 2026
+The verifier previously relied on unittest's CLI exit status. The [supported Python 3.9 implementation](https://github.com/python/cpython/blob/3.9/Lib/unittest/main.py) exits using wasSuccessful alone, allowing a suite with zero tests to return success. Newer local Python rejects empty discovery already, so that local behavior did not establish protection for the older supported runtime.
+
+Two synthetic integration regressions cover empty discovery with the local exit policy and with an injected equivalent of the older policy. Before the fix, the latter returned success and allowed the Node stage and final success message; the former lacked a consistent project diagnostic. Verification now runs discovery and execution in the same Python subprocess with exit=False and explicitly requires a successful result with a nonzero testsRun count. Empty results produce a fixed error and stop before Node. This is one development-verifier defect, not a current visitor failure or a claim that the repository's actual tests were absent.
+
+The complete offline verifier passed 86 Python tests and four Node tests locally on Python 3.12.16 / Node 24.24.0. A clean disposable build retained all 11 public files byte-identical to GitHub commit 65cf2dbb97d842cd5cf4a806b6f95bccc227c27b. Local legacy-policy injection is not execution of a complete Python 3.9 runtime; actual compatibility and Pages status must be checked separately in GitHub after committing. No public page, design, artwork, domain, hosting, story-intake or payment setting changed. Browser/device and live-domain checks were not rerun for this development-tool change.
