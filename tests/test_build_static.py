@@ -109,6 +109,24 @@ class BuildTests(unittest.TestCase):
         output = build(self.root)
         self.assertEqual(sorted(path.name for path in output.iterdir()), sorted(PAGES))
         self.assertEqual({name: (output / name).read_bytes() for name in PAGES}, original)
+    def test_keyboard_interrupt_cleans_partial_package_before_retry(self):
+        original = {name: (self.root / name).read_bytes() for name in PAGES}
+        copyfile = build_static.shutil.copyfile
+        copied = []
+        def cancelled_copy(source, destination):
+            copied.append(Path(source).name)
+            if len(copied) == 2:
+                Path(destination).write_bytes(b"partial synthetic output")
+                raise KeyboardInterrupt()
+            return copyfile(source, destination)
+        with patch.object(build_static.shutil, "copyfile", side_effect=cancelled_copy):
+            with self.assertRaises(KeyboardInterrupt):
+                build(self.root)
+        self.assertEqual(copied, list(PAGES[:2]))
+        self.assertFalse((self.root / "dist").exists())
+        self.assertEqual({name: (self.root / name).read_bytes() for name in PAGES}, original)
+        output = build(self.root)
+        self.assertEqual({name: (output / name).read_bytes() for name in PAGES}, original)
     def test_recovery_page_is_packaged_with_working_root_links(self):
         page = HTML.replace("</main>", '<a href="/index.html">Home</a><a href="/ar.html" lang="ar">العربية</a></main>')
         (self.root / "404.html").write_text(page, encoding="utf-8")
