@@ -48,7 +48,8 @@ def build(root):
                 if asset.is_file(): shutil.copyfile(asset, output / "assets" / asset.name)
         errors = check(output)
         if errors: raise ValueError("\n".join(errors))
-    except Exception:
+    except (Exception, KeyboardInterrupt):
+        # Remove this build's partial output on cancellation, then let it exit.
         shutil.rmtree(output)
         raise
     return output
