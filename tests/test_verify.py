@@ -92,5 +92,37 @@ class VerificationTests(unittest.TestCase):
         self.assertNotIn("STATIC_FIXTURE_RAN", result.stdout)
         self.assertNotIn("All offline checks passed", result.stdout)
 
+    @unittest.skipUnless(shutil.which("node"), "Node is required for integration checks")
+    def test_empty_python_suite_stops_before_node_stage(self):
+        (self.root / "tests" / "test_fixture.py").unlink()
+        result = self.run_verification()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no Python tests were run", result.stderr)
+        self.assertNotIn("NODE_FIXTURE_RAN", result.stdout)
+        self.assertNotIn("All offline checks passed", result.stdout)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for integration checks")
+    def test_empty_python_suite_with_legacy_unittest_exit_policy(self):
+        import os
+        # Emulate Python 3.9's exit policy on newer local interpreters: an empty
+        # result is successful, and the CLI used to exit from wasSuccessful alone.
+        (self.root / "sitecustomize.py").write_text(
+            'import sys, unittest\n'
+            'original = unittest.TestProgram.runTests\n'
+            'def legacy_run(self):\n'
+            '    should_exit = self.exit\n'
+            '    self.exit = False\n'
+            '    original(self)\n'
+            '    self.exit = should_exit\n'
+            '    if should_exit:\n'
+            '        sys.exit(not self.result.wasSuccessful())\n'
+            'unittest.TestProgram.runTests = legacy_run\n', encoding="utf-8")
+        (self.root / "tests" / "test_fixture.py").unlink()
+        result = self.run_verification(env=dict(os.environ, PYTHONPATH=str(self.root)))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("no Python tests were run", result.stderr)
+        self.assertNotIn("NODE_FIXTURE_RAN", result.stdout)
+        self.assertNotIn("All offline checks passed", result.stdout)
+
 if __name__ == "__main__":
     unittest.main()
