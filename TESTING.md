@@ -1,6 +1,6 @@
 # Verification record
 
-Updated December 13, 2026. This records bounded checks, not launch approval.
+Updated December 17, 2026. This records bounded checks, not launch approval.
 
 ## Automated checks
 Run the complete offline verifier from the repository root with Python 3.9+ and Node.js 18+:
@@ -13,7 +13,7 @@ python3 scripts/build_static.py
 ```
 The build refuses existing dist output; do not delete unreviewed output just to make it pass.
 
-The most recently executed full regression suite passed 87 Python tests and four offline Node tests. Coverage includes local links and image sources, fragments, basic document structure, Arabic/ regional Arabic direction, review gates for active content and data collection, and static packaging safeguards. This does not establish comprehensive accessibility, security, or browser compatibility.
+The most recently executed full regression suite passed 88 Python tests and four offline Node tests. Coverage includes local links and image sources, fragments, basic document structure, Arabic/ regional Arabic direction, review gates for active content and data collection, and static packaging safeguards. This does not establish comprehensive accessibility, security, or browser compatibility.
 
 On November 12, a fresh copy of all five public pages and three artwork assets passed static checks, the full 24-test suite, and packaging. Every staged page and asset was byte-identical to its source. Embedded CSS literal image URLs were included in validation.
 
@@ -240,3 +240,10 @@ A synthetic copy-cancellation regression reproduced incomplete output left behin
 The builder now removes its newly created partial output for KeyboardInterrupt as well as ordinary exceptions, then re-raises the interruption. The regression checks that interruption still propagates, source pages remain unchanged, partial output is removed, and a retry produces the original page bytes. Existing output remains protected by the pre-build refusal check. This is development-package recovery, not a visitor-facing failure, and does not recover SIGKILL, power loss, a second interruption during cleanup or cleanup filesystem failures.
 
 All 87 Python tests and four offline Node tests passed locally. A clean disposable build retained all 11 packaged public files byte-identical to GitHub commit 442110e70ad5648a4f4428a0271007f239faf186. The regression injects KeyboardInterrupt during copying; it is not a manual keyboard/signal timing test. GitHub compatibility checks and Pages status must be checked separately after committing. No public design, page copy, artwork, domain, hosting, story-intake or payment configuration changed; browser/device and live-domain checks were not rerun.
+
+## Arabic direction keyword case — December 17, 2026
+The static checker rejected valid uppercase and mixed-case dir="rtl" keywords on Arabic documents. The [HTML dir specification](https://html.spec.whatwg.org/multipage/dom.html#the-dir-attribute) defines an enumerated attribute; [enumerated keyword matching](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#keywords-and-enumerated-attributes) is ASCII case-insensitive and does not trim surrounding whitespace. A new synthetic regression failed before the fix for all seven non-lowercase RTL spellings in each of two Arabic language-tag variants (14 failing subcases of one root cause).
+
+The checker now compares direction without case sensitivity. The regression accepts all eight letter-case variants for ar and AR-ps, while still rejecting empty direction, ltr, auto, whitespace-padded rtl and an unknown keyword. Existing missing-direction tests remain in place. This corrects a development-checker false rejection, not a reproduced rendering failure on the current Arabic page, which already uses lowercase rtl.
+
+All 88 Python tests and four Node tests passed locally. A clean disposable package retained all 11 public files byte-identical to GitHub commit 2f1b82c24d7f481fa3aa24d9033b9bf3ba14699a. No public page, design, artwork, domain, hosting, intake or payment setting changed. Actual GitHub compatibility and Pages results require separate post-commit checks. No browser/device, screen-reader or translation-quality verification is implied.
