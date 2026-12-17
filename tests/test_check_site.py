@@ -171,6 +171,16 @@ class CheckerTests(unittest.TestCase):
     def test_regional_arabic_requires_rtl(self):
         self.assertTrue(any("RTL" in e for e in self.run_case(html_attrs='lang="ar-PS"')))
         self.assertEqual(self.run_case(html_attrs='lang="ar-PS" dir="rtl"'), [])
+    def test_arabic_direction_keyword_is_case_insensitive_but_still_explicit(self):
+        for language in ("ar", "AR-ps"):
+            for direction in ("rtl", "RTL", "Rtl", "rTl", "rtL", "RTl", "rTL", "RtL"):
+                with self.subTest(language=language, direction=direction):
+                    self.assertEqual(self.run_case(
+                        html_attrs=f'lang="{language}" dir="{direction}"'), [])
+            for direction in ("", "ltr", "auto", " rtl ", "right-to-left"):
+                with self.subTest(language=language, direction=direction):
+                    self.assertTrue(any("RTL" in e for e in self.run_case(
+                        html_attrs=f'lang="{language}" dir="{direction}"')))
     def test_missing_alt(self):
         self.assertTrue(any("missing alt" in e for e in self.run_case('<img src="picture.png">')))
     def test_insecure_link(self):
