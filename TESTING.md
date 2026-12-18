@@ -1,6 +1,6 @@
 # Verification record
 
-Updated December 17, 2026. This records bounded checks, not launch approval.
+Updated December 18, 2026. This records bounded checks, not launch approval.
 
 ## Automated checks
 Run the complete offline verifier from the repository root with Python 3.9+ and Node.js 18+:
@@ -247,3 +247,12 @@ The static checker rejected valid uppercase and mixed-case dir="rtl" keywords on
 The checker now compares direction without case sensitivity. The regression accepts all eight letter-case variants for ar and AR-ps, while still rejecting empty direction, ltr, auto, whitespace-padded rtl and an unknown keyword. Existing missing-direction tests remain in place. This corrects a development-checker false rejection, not a reproduced rendering failure on the current Arabic page, which already uses lowercase rtl.
 
 All 88 Python tests and four Node tests passed locally. A clean disposable package retained all 11 public files byte-identical to GitHub commit 2f1b82c24d7f481fa3aa24d9033b9bf3ba14699a. No public page, design, artwork, domain, hosting, intake or payment setting changed. Actual GitHub compatibility and Pages results require separate post-commit checks. No browser/device, screen-reader or translation-quality verification is implied.
+
+## Current-source narrow preview checks — December 18, 2026
+Built a disposable copy of all 35 tracked files, first verifying every Git blob against commit c3ef2725961131b5f7de14ceb53fa3f88ef03e2d. The package builder passed. A temporary local-only harness embedded unchanged index.html, ar.html and funding-transparency.html in 320px and 390px frames in remote Chrome. The harness and preview configuration were not added to the repository or public package.
+
+For all six framed documents, the root scrollWidth matched clientWidth: 305px in the 320px frames and 375px in the 390px frames (the remaining width was occupied by the vertical scrollbar). This establishes no horizontal document overflow in those observed frames, not comprehensive clipping or device coverage. The two English family-card images loaded and rendered at 281px and 351px respectively; the desktop artwork element remained hidden in those narrow layouts. Arabic documents retained dir=rtl. The screenshot of the first row showed the two English headers/content and the 320px Arabic header/hero fitting the observed view; no qualified Arabic-language review was performed.
+
+At the desktop preview viewport (1363 by 936 CSS pixels), Tab reached the homepage skip link and Enter moved DOM focus to details. In the 320px English frame, keyboard activation of the skip link focused details, the next Tab reached Read Their Stories, and Enter moved focus and the fragment to stories. These are actual remote-browser keyboard and DOM observations of the source preview. Browser zoom shortcuts produced no observable viewport change, so zoom/text-enlargement testing remains unverified. Physical mobile/touch, VoiceOver/TalkBack, the live custom domain, exact-reference design fidelity and complete navigation coverage remain unverified by this check.
+
+No defect was confirmed and no public source, design, imagery, hosting, intake or payment setting changed. The temporary preview was stopped after the checks. This entry records additional coverage rather than a new fix; the most recent complete regression run remains 88 Python tests and four Node tests. Post-commit GitHub verification and Pages status are separate evidence.
