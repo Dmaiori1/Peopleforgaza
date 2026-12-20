@@ -115,7 +115,8 @@ def check(root):
     for path, page in pages.items():
         name = path.name
         errors.extend(name + ": " + e for e in page.errors)
-        if not page.lang: errors.append(name + ": missing document language")
+        if not (page.lang or "").strip(" \t\n\r\f"):
+            errors.append(name + ": missing document language")
         if ((page.lang or "").lower().split("-")[0] == "ar"
                 and (page.direction or "").lower() != "rtl"):
             errors.append(name + ": Arabic document needs RTL")
