@@ -168,6 +168,12 @@ class CheckerTests(unittest.TestCase):
     def test_arabic_direction(self):
         self.assertTrue(any("RTL" in e for e in self.run_case(html_attrs='lang="ar"')))
         self.assertEqual(self.run_case(html_attrs='lang="ar" dir="rtl"'), [])
+    def test_blank_document_languages_are_rejected(self):
+        for attrs in ('', 'lang', 'lang=""', 'lang=" "', 'lang="\t"',
+                      'lang="\n"', 'lang="\r"', 'lang="\f"', 'lang=" \t\n"'):
+            with self.subTest(attrs=attrs):
+                self.assertIn("index.html: missing document language",
+                              self.run_case(html_attrs=attrs))
     def test_regional_arabic_requires_rtl(self):
         self.assertTrue(any("RTL" in e for e in self.run_case(html_attrs='lang="ar-PS"')))
         self.assertEqual(self.run_case(html_attrs='lang="ar-PS" dir="rtl"'), [])
