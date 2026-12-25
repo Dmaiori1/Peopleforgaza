@@ -141,7 +141,8 @@ def check(root):
                     target = (root / local_path.lstrip("/")).resolve()
                 else:
                     target = (path.parent / local_path).resolve() if local_path else path
-                if local_path.endswith("/"):
+                if (local_path.endswith("/")
+                        or local_path.rsplit("/", 1)[-1] in (".", "..")):
                     target = (target / "index.html").resolve()
             except (OSError, RuntimeError):
                 errors.append(name + ": unable to resolve local link target")
