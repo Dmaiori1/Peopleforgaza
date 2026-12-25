@@ -154,6 +154,24 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(self.run_case('<a href="#main">One</a><a href="#main">Two</a>'), [])
     def test_site_root_links_resolve_inside_package(self):
         self.assertEqual(self.run_case('<a href="/index.html#main">Home</a><a href="/#main">Home</a>'), [])
+    def test_terminal_dot_segments_resolve_to_directory_index(self):
+        for href in (".", "/.", "./.", "unused/..", "/unused/..",
+                     ".?language=en#main", "%2e#main"):
+            with self.subTest(href=href):
+                self.assertEqual(self.run_case('<a href="' + href + '">Home</a>'), [])
+        self.assertTrue(any("missing fragment" in error for error in
+                            self.run_case('<a href=".#absent">Home</a>')))
+        self.assertTrue(any("escapes site root" in error for error in
+                            self.run_case('<a href="..">Outside</a>')))
+
+    def test_dot_directory_link_still_requires_index_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "policy.html").write_text(
+                '<html lang="en"><main><h1>Fixture</h1>'
+                '<a href=".">Home</a></main></html>', encoding="utf-8")
+            self.assertIn("policy.html: missing link target .", checker.check(root))
+
     def test_encoded_parent_path_still_cannot_escape_root(self):
         self.assertTrue(any("escapes site root" in e for e in self.run_case('<a href="/%2e%2e/private.txt">Invalid</a>')))
     def test_broken_fragment(self):
