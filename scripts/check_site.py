@@ -106,6 +106,9 @@ def check(root):
     if not paths: return ["no root HTML pages found"]
     pages = {}
     for path in paths:
+        if path.is_symlink():
+            errors.append(path.name + ": HTML symlink requires review")
+            continue
         try:
             source = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
