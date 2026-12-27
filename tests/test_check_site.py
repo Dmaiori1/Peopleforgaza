@@ -49,6 +49,29 @@ class CheckerTests(unittest.TestCase):
                 self.assertNotIn("PRIVATE_FIXTURE", str(errors))
                 self.assertTrue(bad.exists())
 
+    def test_root_html_symlinks_are_rejected_without_reading_targets(self):
+        for kind in ("internal", "external", "missing"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory, \
+                    tempfile.TemporaryDirectory() as elsewhere:
+                root = Path(directory)
+                html = '<html lang="en"><main><h1>Fixture</h1></main></html>'
+                (root / "index.html").write_text(html, encoding="utf-8")
+                target = (root / "index.html" if kind == "internal" else
+                          Path(elsewhere) / "fixture.html")
+                if kind == "external": target.write_text(html, encoding="utf-8")
+                linked = root / "linked.html"
+                linked.symlink_to(target)
+                original_read = Path.read_text
+                def read(path, *args, **kwargs):
+                    if path == linked: raise AssertionError("linked page must not be read")
+                    return original_read(path, *args, **kwargs)
+                with patch.object(Path, "read_text", read):
+                    errors = checker.check(root)
+                self.assertEqual(errors, ["linked.html: HTML symlink requires review"])
+                self.assertTrue(linked.is_symlink())
+                self.assertEqual(linked.readlink(), target)
+                if kind != "missing": self.assertEqual(target.read_text(), html)
+
     def run_case(self, extra="", html_attrs='lang="en"'):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
