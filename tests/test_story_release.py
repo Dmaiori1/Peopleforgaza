@@ -1,4 +1,5 @@
 """Synthetic policy fixtures only: no real family stories or approval records."""
+from html.parser import HTMLParser
 from pathlib import Path
 import sys
 import unittest
@@ -98,6 +99,37 @@ class StoryReleaseTests(unittest.TestCase):
         self.assertEqual(set(fields), set(original))
         self.assertNotIn("PRIVATE_FIXTURE", str(fields))
         self.assertEqual(self.story, original)
+
+    def test_escaped_fields_round_trip_as_text_and_quoted_attributes(self):
+        class ParsedField(HTMLParser):
+            def __init__(self, source):
+                super().__init__(convert_charrefs=True)
+                self.elements, self.text = [], []
+                self.feed(source)
+                self.close()
+
+            def handle_starttag(self, tag, attrs):
+                self.elements.append((tag, attrs))
+
+            def handle_data(self, data):
+                self.text.append(data)
+
+        samples = ('<img src=x onerror=test>', '&lt;script&gt;',
+                   '\"\' & < >', 'اختبار 日本語 🧪',
+                   'Synthetic line one\nSynthetic line two',
+                   'Synthetic \u202etext\u202c')
+        for field in self.story:
+            for sample in samples:
+                with self.subTest(field=field, sample=sample):
+                    story = dict(self.story, **{field: sample})
+                    digest = story_digest(story)
+                    fields = approved_story_html_fields(
+                        story, dict(self.consent, content_digest=digest),
+                        dict(self.review, content_digest=digest))
+                    encoded = fields[field]
+                    parsed = ParsedField('<div data-value="' + encoded + '">' + encoded + '</div>')
+                    self.assertEqual(parsed.elements, [('div', [('data-value', sample)])])
+                    self.assertEqual(''.join(parsed.text), sample)
 
     def test_html_attribute_field_escapes_quotes(self):
         story = dict(self.story, language='en" data-test="fixture')
