@@ -38,7 +38,7 @@ Minor participation requires additional safeguarding and appropriate guardian co
 
 This is an offline preparation utility, not a publishing endpoint, access-control system, consent-verification service, content sanitizer, language validator or launch approval. An empty issue list only means the supplied records are internally consistent. A future backend must authenticate reviewers, obtain and validate informed consent, use the latest private withdrawal state, guard against replay/concurrent edits, review identifying content and minors' safety, render text safely, and separately handle media. Do not place real drafts or approval records in this public repository. The current website does not call this utility and still accepts no stories.
 
-Fourteen synthetic tests run through `python3 scripts/verify.py`. No invented family biographies or testimony are used. The reviewed static-package builder excludes scripts and test fixtures; that exclusion does not make repository files private.
+Fifteen synthetic tests run through `python3 scripts/verify.py`. No invented family biographies or testimony are used. The reviewed static-package builder excludes scripts and test fixtures; that exclusion does not make repository files private.
 
 ## Verification boundaries
 
